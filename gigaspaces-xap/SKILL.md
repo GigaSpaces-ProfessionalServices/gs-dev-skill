@@ -29,7 +29,8 @@ GigaSpaces XAP (eXtreme Application Platform) is an in-memory data grid (IMDG) a
 | `references/task-execution.md` | Task, DistributedTask, DurableTask (incl. registerDurableTask/executeDurable), @TaskGigaSpace, AsyncFuture, routing vs broadcast |
 | `references/custom-aggregators.md` | AbstractPathAggregator, Externalizable, index optimization, skipFullScanSupported, @SupportCodeChange |
 | `references/remoting.md` | Executor-Based Remoting, @RemotingService, @ExecutorProxy, broadcast reducers |
-| `references/processing-unit.md` | PU packaging, Spring Boot main class, pu.xml, sla.xml, embedded vs remote space, local cache/view |
+| `references/processing-unit.md` | PU packaging, Spring Boot main class, pu.xml, sla.xml, embedded vs remote space, local cache/view (summary) |
+| `references/local-cache-and-view.md` | Local cache and local view on a client: dependency (`xap-near-cache-spring`), Java + pu.xml config, defaults, update modes (PULL/PUSH/NONE), which reads are local, eviction, view query rules, read-only view, memory sizing (views never evict), outage/`maxDisconnectionDuration` behaviour, common mistakes. Confirmed on 18.0.1 |
 | `references/sql-jdbc.md` | JDBC driver, SQL syntax, DYNAMIC_FILTER hint, EXPLAIN ANALYZE, Spring JdbcTemplate |
 | `references/grpc-space-service.md` | gRPC SpaceService via REST v3 (18.0.1+): when to use vs native/JDBC/REST HTTP, Java/Python clients, `.proto` contract, type mapping, status codes, caveats (no query params, unbounded `maxEntries`, 4 MB limit, read-modify-write data loss) |
 | `references/billbuddy-domain.md` | Complete BillBuddy training domain with working examples of all major XAP patterns |
@@ -50,6 +51,7 @@ User wants to...
   ├── Aggregate data server-side         → custom-aggregators.md
   ├── Expose a service via the space     → remoting.md
   ├── Configure / deploy a PU            → processing-unit.md
+  ├── Add a local cache / local view     → local-cache-and-view.md
   ├── Query via SQL / JDBC               → sql-jdbc.md
   ├── Access the space from non-Java / via gRPC → grpc-space-service.md
   ├── See a full working example         → billbuddy-domain.md

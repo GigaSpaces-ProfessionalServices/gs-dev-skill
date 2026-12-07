@@ -21,8 +21,8 @@ my-pu/
 |----------|-------------|-----------------|
 | **Embedded space** | Colocated PU (data + logic on same JVM). Max throughput; no network. | `EmbeddedSpaceConfigurer` or `<os-core:embedded-space>` in pu.xml |
 | **Remote space proxy** | Client applications, feeders, REST services, external processors | `SpaceProxyConfigurer` or `<os-core:space-proxy>` |
-| **Local cache** | Read-heavy client; caches remote reads locally; eventually consistent | `LocalCacheSpaceConfigurer` wrapping the proxy |
-| **Local view** | Client needs a read-only filtered subset of data locally | `LocalViewSpaceConfigurer` with SQLQuery predicates |
+| **Local cache** | Read-mostly client reading by id; caches what it reads (default update mode `PULL`) | `LocalCacheSpaceConfigurer` wrapping the proxy; see `local-cache-and-view.md` |
+| **Local view** | Client needs a bounded, read-only subset locally, queried with `readMultiple`/`count`; must fit in the client heap | `LocalViewSpaceConfigurer` with SQLQuery predicates; see `local-cache-and-view.md` |
 
 ---
 
@@ -233,20 +233,25 @@ public class MyServiceTest {
 
 ## Local Cache / Local View
 
+**Read `local-cache-and-view.md` before configuring either one.** It covers the dependency
+(`com.gigaspaces:xap-near-cache-spring`), update modes, which reads are local, eviction, view
+query rules, memory sizing, outage behaviour and the pu.xml form, confirmed on 18.0.1.
+
 ```java
-// Local Cache — caches ALL reads; invalidated on space updates
+// Local cache: fills from reads; default update mode PULL (changes invalidate cached entries)
 import org.openspaces.core.space.cache.LocalCacheSpaceConfigurer;
 
 GigaSpace localCache = new GigaSpaceConfigurer(
         new LocalCacheSpaceConfigurer(remoteSpaceProxy)).gigaSpace();
 
-// Local View — maintains a filtered read-only subset
+// Local view: preloaded, read-only copy of everything matching the queries. Never evicts,
+// never falls back to the space. Keep the queries narrow: an empty WHERE copies the whole type.
 import org.openspaces.core.space.cache.LocalViewSpaceConfigurer;
 import com.j_spaces.core.client.SQLQuery;
 
 LocalViewSpaceConfigurer localViewConfigurer = new LocalViewSpaceConfigurer(remoteSpaceProxy)
-        .addViewQuery(new SQLQuery<>(Trade.class, "status = ?").setParameter(1, TradeStatus.OPEN))
-        .addViewQuery(new SQLQuery<>(Account.class, ""));
+        .addViewQuery(new SQLQuery<>(Trade.class, "status = ?", TradeStatus.OPEN))
+        .addViewQuery(new SQLQuery<>(Account.class, "region = ?", "EU"));
 
 GigaSpace localView = new GigaSpaceConfigurer(localViewConfigurer).gigaSpace();
 ```
