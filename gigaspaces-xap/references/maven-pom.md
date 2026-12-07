@@ -254,7 +254,7 @@ Processing Units do NOT use Spring Boot parent; they are packaged as JARs deploy
 | `xap-jdbc` | `com.gigaspaces` | JDBC driver / SQL queries via JDBC |
 | `xap-spatial` | `org.gigaspaces` | Geospatial queries |
 | `xap-full-text-search` | `org.gigaspaces` | Full-text search queries |
-| `xap-near-cache` | `com.gigaspaces` | Client-side local cache |
+| `xap-near-cache-spring` | `com.gigaspaces` | Local cache / local view (`LocalCacheSpaceConfigurer`, `LocalViewSpaceConfigurer`, `<os-core:local-cache>`/`<os-core:local-view>`). Pulls in `xap-near-cache` (the engine) and `xap-openspaces`. `xap-near-cache` alone does **not** compile. Confirmed on 18.0.1; see `local-cache-and-view.md` |
 | `xap-security` | `com.gigaspaces` | Secured spaces |
 | `xap-mx-rocksdb` | `com.gigaspaces` | MemoryXtend (SSD tier) |
 
